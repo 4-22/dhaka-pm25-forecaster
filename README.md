@@ -2,7 +2,7 @@
 
 An end-to-end machine learning project that forecasts hourly **PM2.5 (µg/m³)** in Dhaka **24 and 48 hours ahead** using strictly causal features, US EPA 2024 AQI breakpoints, and conformalized quantile uncertainty bands — built to answer *"Is it safe to go outside tomorrow?"*
 
-> **Project status:** Phases 0–3 (data audit, cleaning & causal feature pipeline, baseline/model training, and honest error analysis) are complete. **Phase 4 (Streamlit app) and Phase 5 (pytest suite & deployment polish) are next.**
+> **Project status:** Phases 0–3 (data audit, cleaning & causal feature pipeline, baseline/model training, and honest error analysis) are complete. The pytest suite is in place. **Phase 4 (Streamlit app) and deployment polish remain.**
 
 ---
 
@@ -22,6 +22,9 @@ An end-to-end machine learning project that forecasts hourly **PM2.5 (µg/m³)**
 ---
 
 ## 2. Setup & Reproducing Each Phase
+
+- **Python version:** `3.15.0` (pinned in `.python-version`).
+- **Development and test dependencies:** `pip install -r requirements-dev.txt` (includes `requirements.txt` and `pytest`). Run the suite with `python -m pytest`.
 
 ```bash
 # 1. Install pinned dependencies

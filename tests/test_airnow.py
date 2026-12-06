@@ -15,8 +15,6 @@ from src.data.airnow import (
     fetch_airnow_hours,
     fetch_airnow_range,
     parse_airnow_lines,
-    retry_airnow_results,
-    retryable_airnow_hours,
 )
 
 FIXTURE = Path(__file__).parent / "fixtures" / "airnow_sample_2024011000.dat"
@@ -157,46 +155,14 @@ def test_arbitrary_hours_and_adapter_pool_sizes(monkeypatch):
         assert adapter._pool_maxsize == 4
 
 
-def test_retryable_hours_include_only_not_published_and_error():
-    idx = pd.date_range("2024-01-10", periods=4, freq="h")
-    df = pd.DataFrame(
-        {"status": ["ok", "no_reading", "not_published", "error"]}, index=idx
-    )
-    assert list(retryable_airnow_hours(df)) == list(idx[2:])
-
-
-def test_retry_update_refetches_only_pending_hours(monkeypatch):
-    idx = pd.date_range("2024-01-10 07:00", periods=4, freq="h")
-    previous = pd.DataFrame(
-        {"pm25": [185.0, np.nan, np.nan, np.nan], "status": ["ok", "no_reading", "not_published", "error"]},
-        index=idx,
-    )
-    session = MagicMock()
-    session.get.side_effect = [
-        MagicMock(status_code=404, text=""),
-        MagicMock(status_code=200, text=""),
-    ]
-    session_factory = MagicMock()
-    session_factory.return_value.__enter__.return_value = session
-    monkeypatch.setattr("src.data.airnow.requests.Session", session_factory)
-
-    retried = retry_airnow_results(
-        previous, max_workers=1, retries=0, now_utc=datetime(2024, 1, 10, 10)
-    )
-
-    assert list(retried.index) == list(idx[2:])
-    assert list(retried["status"]) == ["not_published", "no_reading"]
-    assert session.get.call_count == 2
-
-
-def test_airnow_window_selector_handles_missing_retryable_and_permanent_gaps():
+def test_airnow_window_selector_retries_recent_statuses_and_returns_copy():
     start = datetime(2024, 1, 1, 0)
     local_idx = pd.date_range("2024-01-01 07:00", periods=7, freq="h")
     existing = pd.DataFrame(
         {
             "status": [
                 "not_published",  # 14h old: becomes unavailable
-                "error",          # 13h old: no longer retried
+                "error",          # 13h old: still retried
                 "ok",             # never retried
                 "no_reading",     # never retried
                 "not_published",  # 10h old: retry
@@ -207,17 +173,38 @@ def test_airnow_window_selector_handles_missing_retryable_and_permanent_gaps():
         index=local_idx,
     )
 
-    needed = airnow_hours_needed(
+    original = existing.copy(deep=True)
+    needed, updated = airnow_hours_needed(
         existing,
         start,
         datetime(2024, 1, 1, 7),
-        now_utc=datetime(2024, 1, 1, 14),
+        now=datetime(2024, 1, 1, 14),
     )
 
     assert needed == [
+        datetime(2024, 1, 1, 1),
         datetime(2024, 1, 1, 4),
         datetime(2024, 1, 1, 5),
         datetime(2024, 1, 1, 7),  # missing from existing results
     ]
-    assert existing.iloc[0]["status"] == "unavailable"
-    assert existing.iloc[1]["status"] == "error"
+    assert updated.iloc[0]["status"] == "unavailable"
+    assert updated.iloc[1]["status"] == "error"
+    pd.testing.assert_frame_equal(existing, original)
+
+
+def test_error_rows_retry_until_seven_days_then_become_unavailable():
+    existing = pd.DataFrame(
+        {"status": ["error", "error"]},
+        index=pd.DatetimeIndex(["2024-01-02 07:00", "2024-01-02 08:00"]),
+    )
+
+    needed, updated = airnow_hours_needed(
+        existing,
+        datetime(2024, 1, 2, 0),
+        datetime(2024, 1, 2, 1),
+        now=datetime(2024, 1, 9, 0),
+    )
+
+    assert needed == [datetime(2024, 1, 2, 1)]
+    assert list(updated["status"]) == ["unavailable", "error"]
+    assert list(existing["status"]) == ["error", "error"]

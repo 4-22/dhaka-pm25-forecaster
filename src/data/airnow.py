@@ -253,22 +253,24 @@ def airnow_hours_needed(
     start_utc: datetime,
     end_utc: datetime,
     *,
-    now_utc: datetime | None = None,
+    now: datetime | None = None,
     utc_offset_hours: int = DEFAULT_UTC_OFFSET_HOURS,
     retry_window: timedelta = timedelta(hours=12),
-) -> list[datetime]:
+) -> tuple[list[datetime], pd.DataFrame]:
     """Select missing or recently pending UTC hours in an inclusive target window.
 
     ``existing_results`` must use naive Asia/Dhaka timestamps and contain a
-    `status` column. Missing timestamps are returned. `ok`, `no_reading`, and
-    `unavailable` rows are never selected. `not_published` / `error` rows are
-    selected only while their UTC hour is younger than ``retry_window``. Old
-    `not_published` rows are marked `unavailable` in ``existing_results`` and
-    become permanent gaps. Old `error` rows are left as `error` but not retried.
+    `status` column. Returns ``(needed_utc_hours, updated_results)``. The input
+    frame is not mutated; aged status changes are made in a copy returned as
+    ``updated_results``. Missing rows are returned. `ok`, `no_reading`, and
+    `unavailable` rows are never selected. `not_published` rows are retried
+    through 12 hours, then marked `unavailable`. `error` rows are always
+    retried until they are 7 days old, then marked `unavailable`.
 
-    Naive datetime arguments are interpreted as UTC. ``now_utc`` is injectable
-    for deterministic callers and tests; by default the current UTC time is
-    used.
+    Naive datetime arguments are interpreted as UTC. ``now`` is injectable
+    for deterministic callers and tests; by default it is the current UTC time.
+    Aware datetimes are converted to UTC. The 7-day error cutoff is fixed, and
+    ``retry_window`` configures the not-published cutoff.
     """
     if "status" not in existing_results.columns:
         raise ValueError("AirNow results must include a status column")
@@ -281,7 +283,8 @@ def airnow_hours_needed(
     end = _hour_utc(end_utc)
     if end < start:
         raise ValueError("end_utc must be on or after start_utc")
-    now = _as_utc_naive(now_utc or datetime.now(timezone.utc))
+    now_utc_naive = _as_utc_naive(now if now is not None else datetime.now(timezone.utc))
+    updated_results = existing_results.copy()
     needed: list[datetime] = []
     hour = start
     while hour <= end:
@@ -289,62 +292,21 @@ def airnow_hours_needed(
         if local_ts not in existing_results.index:
             needed.append(hour)
         else:
-            status = existing_results.at[local_ts, "status"]
-            age = now - hour
-            is_recent = age < retry_window
+            status = updated_results.at[local_ts, "status"]
+            age = now_utc_naive - hour
             if status in {"ok", "no_reading", "unavailable"}:
                 pass
-            elif status in {"not_published", "error"} and is_recent:
+            elif status == "not_published" and age <= retry_window:
                 needed.append(hour)
             elif status == "not_published":
-                existing_results.loc[local_ts, "status"] = "unavailable"
-            elif status != "error":
+                updated_results.loc[local_ts, "status"] = "unavailable"
+            elif status == "error" and age < timedelta(days=7):
+                needed.append(hour)
+            elif status == "error":
+                updated_results.loc[local_ts, "status"] = "unavailable"
+            else:
                 needed.append(hour)
         hour += timedelta(hours=1)
-    return needed
+    return needed, updated_results
 
 
-def retryable_airnow_hours(df: pd.DataFrame) -> pd.DatetimeIndex:
-    """Return timestamps that should be retried on the next update cycle."""
-    if "status" not in df.columns:
-        raise ValueError("AirNow results must include a status column")
-    return pd.DatetimeIndex(df.index[df["status"].isin(["not_published", "error"])])
-
-
-def retry_airnow_results(
-    previous_results: pd.DataFrame,
-    utc_offset_hours: int = DEFAULT_UTC_OFFSET_HOURS,
-    max_workers: int = 16,
-    timeout: int | float = 15,
-    *,
-    now_utc: datetime | None = None,
-    retries: int = DEFAULT_RETRIES,
-    backoff_seconds: float = DEFAULT_BACKOFF_SECONDS,
-) -> pd.DataFrame:
-    """Re-fetch only prior `not_published` / `error` rows for an update job/app.
-
-    ``previous_results`` is indexed by the module's naive Dhaka timestamps.
-    Merge the returned rows by timestamp into the stored data while retaining
-    their returned statuses; transient failures must remain pending.
-    """
-    if not isinstance(utc_offset_hours, int):
-        raise TypeError("utc_offset_hours must be an integer")
-    if "status" not in previous_results.columns:
-        raise ValueError("AirNow results must include a status column")
-    now = _as_utc_naive(now_utc or datetime.now(timezone.utc))
-    pending_local = retryable_airnow_hours(previous_results)
-    recent_local = []
-    for local_ts in pending_local:
-        hour_utc = _hour_utc(local_ts.to_pydatetime() - timedelta(hours=utc_offset_hours))
-        if now - hour_utc < timedelta(hours=12):
-            recent_local.append(hour_utc)
-        elif previous_results.at[local_ts, "status"] == "not_published":
-            previous_results.loc[local_ts, "status"] = "unavailable"
-    return fetch_airnow_hours(
-        recent_local,
-        utc_offset_hours=utc_offset_hours,
-        max_workers=max_workers,
-        timeout=timeout,
-        retries=retries,
-        backoff_seconds=backoff_seconds,
-    )
