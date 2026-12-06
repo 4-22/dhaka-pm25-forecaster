@@ -1,0 +1,1085 @@
+{
+  "random_seed": 42,
+  "horizons": {
+    "24h": {
+      "phi": 0.5046857209808326,
+      "baselines": {
+        "val": {
+          "persistence": {
+            "n": 7978,
+            "mae": 43.896637001754826,
+            "rmse": 75.25425530244516,
+            "epa_acc": 52.55703183755327
+          },
+          "seasonal": {
+            "n": 7978,
+            "mae": 42.51764000428011,
+            "rmse": 70.75203708073961,
+            "epa_acc": 45.261970418651295
+          },
+          "damped_seasonal_anomaly": {
+            "n": 7936,
+            "mae": 38.658016719280624,
+            "rmse": 64.06392258275012,
+            "epa_acc": 51.00806451612904
+          }
+        },
+        "test": {
+          "persistence": {
+            "n": 6653,
+            "mae": 41.64603938073049,
+            "rmse": 70.95048791578357,
+            "epa_acc": 49.150759056064935
+          },
+          "seasonal": {
+            "n": 6653,
+            "mae": 37.4701011446942,
+            "rmse": 61.368344498120315,
+            "epa_acc": 46.054411543664514
+          },
+          "damped_seasonal_anomaly": {
+            "n": 6401,
+            "mae": 34.81959947178082,
+            "rmse": 58.60394540617886,
+            "epa_acc": 51.491954382127794
+          }
+        }
+      },
+      "models": {
+        "ridge_set_A": {
+          "alpha": 1000.0,
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id"
+          ],
+          "val": {
+            "n": 7978,
+            "mae": 36.392822276007635,
+            "rmse": 60.575547039504485,
+            "epa_acc": 53.17122085735774
+          },
+          "test": {
+            "n": 6653,
+            "mae": 34.78135756818314,
+            "rmse": 57.153571164770106,
+            "epa_acc": 49.42131369307079
+          }
+        },
+        "lgbm_set_A": {
+          "params": {
+            "num_leaves": 31,
+            "learning_rate": 0.03,
+            "n_estimators": 500,
+            "min_child_samples": 100
+          },
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id"
+          ],
+          "val": {
+            "n": 7978,
+            "mae": 34.998593304147946,
+            "rmse": 60.56047439698689,
+            "epa_acc": 56.88142391576836
+          },
+          "test": {
+            "n": 6653,
+            "mae": 32.78848026613333,
+            "rmse": 56.1620802235721,
+            "epa_acc": 54.59191342251616
+          },
+          "test_by_season": {
+            "Winter": {
+              "n": 2231,
+              "mae": 53.04436191071386,
+              "rmse": 77.98616035614579,
+              "epa_acc": 54.01165396683102
+            },
+            "Pre-Monsoon": {
+              "n": 1569,
+              "mae": 30.842024735173094,
+              "rmse": 51.72128272038913,
+              "epa_acc": 56.40535372848948
+            },
+            "Monsoon": {
+              "n": 2422,
+              "mae": 14.198203994118831,
+              "rmse": 25.23548152141318,
+              "epa_acc": 55.078447563996704
+            },
+            "Post-Monsoon": {
+              "n": 431,
+              "mae": 39.4909533748028,
+              "rmse": 62.36907996618768,
+              "epa_acc": 48.25986078886311
+            }
+          },
+          "rolling_origin": [
+            {
+              "eval_year": 2018,
+              "n": 6993,
+              "persistence_mae": 37.95674674674675,
+              "seasonal_mae": 33.38639498824559,
+              "damped_mae": 32.46216143775391,
+              "lgbm_mae": 31.069150831548168,
+              "lgbm_rmse": 50.24461214381774,
+              "lgbm_epa_acc": 57.32875732875733
+            },
+            {
+              "eval_year": 2019,
+              "n": 5437,
+              "persistence_mae": 43.385491999264296,
+              "seasonal_mae": 40.510533161965725,
+              "damped_mae": 39.56324952806865,
+              "lgbm_mae": 35.74052341349935,
+              "lgbm_rmse": 56.38940927620911,
+              "lgbm_epa_acc": 52.87842560235424
+            },
+            {
+              "eval_year": 2020,
+              "n": 7611,
+              "persistence_mae": 31.667596583891736,
+              "seasonal_mae": 30.036524811259483,
+              "damped_mae": 28.419821439906507,
+              "lgbm_mae": 26.718319093829134,
+              "lgbm_rmse": 40.104278471034945,
+              "lgbm_epa_acc": 55.41978715017738
+            },
+            {
+              "eval_year": 2022,
+              "n": 7670,
+              "persistence_mae": 37.15972620599739,
+              "seasonal_mae": 34.44527456118396,
+              "damped_mae": 31.575852487959487,
+              "lgbm_mae": 29.694971230941892,
+              "lgbm_rmse": 50.97769477170665,
+              "lgbm_epa_acc": 55.97131681877444
+            },
+            {
+              "eval_year": 2023,
+              "n": 7978,
+              "persistence_mae": 43.896637001754826,
+              "seasonal_mae": 42.51764000428011,
+              "damped_mae": 38.658016719280624,
+              "lgbm_mae": 34.998593304147946,
+              "lgbm_rmse": 60.56047439698689,
+              "lgbm_epa_acc": 56.88142391576836
+            },
+            {
+              "eval_year": 2024,
+              "n": 6653,
+              "persistence_mae": 41.64603938073049,
+              "seasonal_mae": 37.226654462461056,
+              "damped_mae": 34.8841287793485,
+              "lgbm_mae": 33.07989766220152,
+              "lgbm_rmse": 56.18531347045699,
+              "lgbm_epa_acc": 54.21614309334135
+            }
+          ]
+        },
+        "ridge_set_B": {
+          "alpha": 1000.0,
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id",
+            "era5_temp_target_24h",
+            "era5_rh_target_24h",
+            "era5_ws_target_24h",
+            "era5_wd_sin_target_24h",
+            "era5_wd_cos_target_24h",
+            "era5_precip_target_24h",
+            "era5_pressure_target_24h"
+          ],
+          "val": {
+            "n": 7978,
+            "mae": 36.27285958105746,
+            "rmse": 60.213210296463195,
+            "epa_acc": 52.66984206568062
+          },
+          "test": {
+            "n": 6653,
+            "mae": 34.859215594938085,
+            "rmse": 56.91316784199875,
+            "epa_acc": 49.19585149556591
+          }
+        },
+        "lgbm_set_B": {
+          "params": {
+            "num_leaves": 31,
+            "learning_rate": 0.03,
+            "n_estimators": 500,
+            "min_child_samples": 100
+          },
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id",
+            "era5_temp_target_24h",
+            "era5_rh_target_24h",
+            "era5_ws_target_24h",
+            "era5_wd_sin_target_24h",
+            "era5_wd_cos_target_24h",
+            "era5_precip_target_24h",
+            "era5_pressure_target_24h"
+          ],
+          "val": {
+            "n": 7978,
+            "mae": 33.48473432795198,
+            "rmse": 58.252961054760156,
+            "epa_acc": 58.88693908247681
+          },
+          "test": {
+            "n": 6653,
+            "mae": 32.018728296144815,
+            "rmse": 55.403648818352615,
+            "epa_acc": 56.60604238689313
+          },
+          "test_by_season": {
+            "Winter": {
+              "n": 2231,
+              "mae": 52.19776273258933,
+              "rmse": 77.6248058879854,
+              "epa_acc": 57.05961452263559
+            },
+            "Pre-Monsoon": {
+              "n": 1569,
+              "mae": 29.62691490385164,
+              "rmse": 50.171081067186975,
+              "epa_acc": 57.29764181007011
+            },
+            "Monsoon": {
+              "n": 2422,
+              "mae": 13.754059932684372,
+              "rmse": 24.474331958106568,
+              "epa_acc": 56.85383980181668
+            },
+            "Post-Monsoon": {
+              "n": 431,
+              "mae": 38.910505932111064,
+              "rmse": 60.51835058622238,
+              "epa_acc": 50.34802784222738
+            }
+          },
+          "rolling_origin": [
+            {
+              "eval_year": 2018,
+              "n": 6993,
+              "persistence_mae": 37.95674674674675,
+              "seasonal_mae": 33.38639498824559,
+              "damped_mae": 32.46216143775391,
+              "lgbm_mae": 29.529886156488327,
+              "lgbm_rmse": 47.55775129611487,
+              "lgbm_epa_acc": 59.41655941655941
+            },
+            {
+              "eval_year": 2019,
+              "n": 5437,
+              "persistence_mae": 43.385491999264296,
+              "seasonal_mae": 40.510533161965725,
+              "damped_mae": 39.56324952806865,
+              "lgbm_mae": 33.91247884288211,
+              "lgbm_rmse": 53.624653591149404,
+              "lgbm_epa_acc": 54.09233032922568
+            },
+            {
+              "eval_year": 2020,
+              "n": 7611,
+              "persistence_mae": 31.667596583891736,
+              "seasonal_mae": 30.036524811259483,
+              "damped_mae": 28.419821439906507,
+              "lgbm_mae": 25.89779881716546,
+              "lgbm_rmse": 39.21366661805687,
+              "lgbm_epa_acc": 57.719090789646565
+            },
+            {
+              "eval_year": 2022,
+              "n": 7670,
+              "persistence_mae": 37.15972620599739,
+              "seasonal_mae": 34.44527456118396,
+              "damped_mae": 31.575852487959487,
+              "lgbm_mae": 28.28810114796118,
+              "lgbm_rmse": 48.62152592182756,
+              "lgbm_epa_acc": 57.84876140808344
+            },
+            {
+              "eval_year": 2023,
+              "n": 7978,
+              "persistence_mae": 43.896637001754826,
+              "seasonal_mae": 42.51764000428011,
+              "damped_mae": 38.658016719280624,
+              "lgbm_mae": 33.48473432795198,
+              "lgbm_rmse": 58.252961054760156,
+              "lgbm_epa_acc": 58.88693908247681
+            },
+            {
+              "eval_year": 2024,
+              "n": 6653,
+              "persistence_mae": 41.64603938073049,
+              "seasonal_mae": 37.226654462461056,
+              "damped_mae": 34.8841287793485,
+              "lgbm_mae": 32.20316059408181,
+              "lgbm_rmse": 55.39876033661741,
+              "lgbm_epa_acc": 56.45573425522321
+            }
+          ]
+        }
+      },
+      "deployable_model": "lgbm_set_A",
+      "best_model": "lgbm_set_A",
+      "best_features": [
+        "pm25_current",
+        "pm25_lag_1h",
+        "pm25_lag_3h",
+        "pm25_lag_6h",
+        "pm25_lag_12h",
+        "pm25_lag_24h",
+        "pm25_lag_48h",
+        "pm25_roll_mean_6h",
+        "pm25_roll_mean_12h",
+        "pm25_roll_mean_24h",
+        "pm25_roll_mean_48h",
+        "pm25_roll_mean_168h",
+        "pm25_roll_std_24h",
+        "pm25_diff_24h",
+        "era5_temp",
+        "era5_rh",
+        "era5_ws",
+        "era5_wd_sin",
+        "era5_wd_cos",
+        "era5_precip",
+        "era5_pressure",
+        "era5_temp_lag_24h",
+        "era5_rh_lag_24h",
+        "era5_ws_lag_24h",
+        "hour",
+        "hour_sin",
+        "hour_cos",
+        "dayofweek",
+        "is_weekend",
+        "month",
+        "month_sin",
+        "month_cos",
+        "season_id"
+      ],
+      "test_shared_rows": {
+        "n": 6401,
+        "models": {
+          "lgbm_set_A": {
+            "n": 6401,
+            "mae": 32.721838256725455,
+            "rmse": 56.420998378438824,
+            "epa_acc": 54.52273082330886,
+            "mae_ci95": [
+              26.93,
+              38.71
+            ]
+          },
+          "damped_seasonal_anomaly": {
+            "n": 6401,
+            "mae": 34.81959947178082,
+            "rmse": 58.60394540617886,
+            "epa_acc": 51.491954382127794,
+            "mae_ci95": [
+              28.39,
+              41.89
+            ]
+          },
+          "persistence": {
+            "n": 6401,
+            "mae": 41.65880018747071,
+            "rmse": 71.19886307213896,
+            "epa_acc": 48.99234494610217,
+            "mae_ci95": [
+              34.76,
+              49.46
+            ]
+          },
+          "seasonal": {
+            "n": 6401,
+            "mae": 37.26318708506317,
+            "rmse": 61.4944996126804,
+            "epa_acc": 46.27401968442431,
+            "mae_ci95": [
+              30.66,
+              44.12
+            ]
+          }
+        }
+      },
+      "quantile_cqr_delta": 3.68,
+      "quantile_test_coverage": {
+        "overall_cov": 79.5,
+        "mean_width": 89.8,
+        "by_season": {
+          "Winter": 74.9,
+          "Pre-Monsoon": 78.6,
+          "Monsoon": 85.6,
+          "Post-Monsoon": 73.9
+        }
+      }
+    },
+    "48h": {
+      "phi": 0.28846418778436356,
+      "baselines": {
+        "val": {
+          "persistence": {
+            "n": 7943,
+            "mae": 50.28475890721389,
+            "rmse": 83.49653263326367,
+            "epa_acc": 47.488354525997735
+          },
+          "seasonal": {
+            "n": 7943,
+            "mae": 42.618875948685925,
+            "rmse": 70.99131467917898,
+            "epa_acc": 44.995593604431576
+          },
+          "damped_seasonal_anomaly": {
+            "n": 7894,
+            "mae": 40.175478553693615,
+            "rmse": 67.61653823310499,
+            "epa_acc": 49.40461109703572
+          }
+        },
+        "test": {
+          "persistence": {
+            "n": 6325,
+            "mae": 46.23255968379447,
+            "rmse": 76.9163595144012,
+            "epa_acc": 41.99209486166008
+          },
+          "seasonal": {
+            "n": 6325,
+            "mae": 37.2709393650845,
+            "rmse": 61.64597217379039,
+            "epa_acc": 45.99209486166008
+          },
+          "damped_seasonal_anomaly": {
+            "n": 6095,
+            "mae": 36.66406715846827,
+            "rmse": 60.838938273695106,
+            "epa_acc": 48.53158326497129
+          }
+        }
+      },
+      "models": {
+        "ridge_set_A": {
+          "alpha": 1000.0,
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id"
+          ],
+          "val": {
+            "n": 7943,
+            "mae": 40.10476308503599,
+            "rmse": 65.75865352351205,
+            "epa_acc": 47.72755885685509
+          },
+          "test": {
+            "n": 6325,
+            "mae": 36.72118810267527,
+            "rmse": 59.41276787921118,
+            "epa_acc": 46.84584980237154
+          }
+        },
+        "lgbm_set_A": {
+          "params": {
+            "num_leaves": 31,
+            "learning_rate": 0.05,
+            "n_estimators": 300,
+            "min_child_samples": 50
+          },
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id"
+          ],
+          "val": {
+            "n": 7943,
+            "mae": 38.57917655001083,
+            "rmse": 65.71240600066608,
+            "epa_acc": 51.85698098955055
+          },
+          "test": {
+            "n": 6325,
+            "mae": 34.69945707345035,
+            "rmse": 58.620629802433555,
+            "epa_acc": 51.35177865612648
+          },
+          "test_by_season": {
+            "Winter": {
+              "n": 2134,
+              "mae": 57.03569940914115,
+              "rmse": 82.09189870236669,
+              "epa_acc": 52.95220243673852
+            },
+            "Pre-Monsoon": {
+              "n": 1463,
+              "mae": 32.45412130659488,
+              "rmse": 53.626493905969156,
+              "epa_acc": 55.02392344497608
+            },
+            "Monsoon": {
+              "n": 2361,
+              "mae": 14.369610567688817,
+              "rmse": 25.376147823185107,
+              "epa_acc": 49.85175772977552
+            },
+            "Post-Monsoon": {
+              "n": 367,
+              "mae": 44.55818372916781,
+              "rmse": 66.56696556721737,
+              "epa_acc": 37.05722070844686
+            }
+          },
+          "rolling_origin": [
+            {
+              "eval_year": 2018,
+              "n": 6841,
+              "persistence_mae": 42.9793012717439,
+              "seasonal_mae": 33.66661681397194,
+              "damped_mae": 34.10059786804308,
+              "lgbm_mae": 33.21058871518727,
+              "lgbm_rmse": 53.28719999577552,
+              "lgbm_epa_acc": 54.99196023973103
+            },
+            {
+              "eval_year": 2019,
+              "n": 5221,
+              "persistence_mae": 49.427400881057274,
+              "seasonal_mae": 41.087133777766745,
+              "damped_mae": 41.34195549037364,
+              "lgbm_mae": 38.73663939156351,
+              "lgbm_rmse": 59.50563652974398,
+              "lgbm_epa_acc": 48.99444550852327
+            },
+            {
+              "eval_year": 2020,
+              "n": 7542,
+              "persistence_mae": 36.422914691063376,
+              "seasonal_mae": 29.778844759834758,
+              "damped_mae": 29.534812311991534,
+              "lgbm_mae": 28.846878035306645,
+              "lgbm_rmse": 42.302085032158395,
+              "lgbm_epa_acc": 49.32378679395386
+            },
+            {
+              "eval_year": 2022,
+              "n": 7538,
+              "persistence_mae": 40.90086362430353,
+              "seasonal_mae": 34.4092743699769,
+              "damped_mae": 33.10483561889828,
+              "lgbm_mae": 31.902432976367987,
+              "lgbm_rmse": 54.70267860274905,
+              "lgbm_epa_acc": 52.74608649509154
+            },
+            {
+              "eval_year": 2023,
+              "n": 7943,
+              "persistence_mae": 50.28475890721389,
+              "seasonal_mae": 42.618875948685925,
+              "damped_mae": 40.175478553693615,
+              "lgbm_mae": 38.57917655001083,
+              "lgbm_rmse": 65.71240600066608,
+              "lgbm_epa_acc": 51.85698098955055
+            },
+            {
+              "eval_year": 2024,
+              "n": 6325,
+              "persistence_mae": 46.23255968379447,
+              "seasonal_mae": 37.02495498928933,
+              "damped_mae": 36.59616088282472,
+              "lgbm_mae": 34.825412781610034,
+              "lgbm_rmse": 58.578909959538095,
+              "lgbm_epa_acc": 51.69960474308301
+            }
+          ]
+        },
+        "ridge_set_B": {
+          "alpha": 1000.0,
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id",
+            "era5_temp_target_48h",
+            "era5_rh_target_48h",
+            "era5_ws_target_48h",
+            "era5_wd_sin_target_48h",
+            "era5_wd_cos_target_48h",
+            "era5_precip_target_48h",
+            "era5_pressure_target_48h"
+          ],
+          "val": {
+            "n": 7943,
+            "mae": 39.61064701596874,
+            "rmse": 64.77677350375998,
+            "epa_acc": 47.9919425909606
+          },
+          "test": {
+            "n": 6325,
+            "mae": 36.83800468281185,
+            "rmse": 59.044327846809466,
+            "epa_acc": 46.5296442687747
+          }
+        },
+        "lgbm_set_B": {
+          "params": {
+            "num_leaves": 31,
+            "learning_rate": 0.03,
+            "n_estimators": 500,
+            "min_child_samples": 100
+          },
+          "features": [
+            "pm25_current",
+            "pm25_lag_1h",
+            "pm25_lag_3h",
+            "pm25_lag_6h",
+            "pm25_lag_12h",
+            "pm25_lag_24h",
+            "pm25_lag_48h",
+            "pm25_roll_mean_6h",
+            "pm25_roll_mean_12h",
+            "pm25_roll_mean_24h",
+            "pm25_roll_mean_48h",
+            "pm25_roll_mean_168h",
+            "pm25_roll_std_24h",
+            "pm25_diff_24h",
+            "era5_temp",
+            "era5_rh",
+            "era5_ws",
+            "era5_wd_sin",
+            "era5_wd_cos",
+            "era5_precip",
+            "era5_pressure",
+            "era5_temp_lag_24h",
+            "era5_rh_lag_24h",
+            "era5_ws_lag_24h",
+            "hour",
+            "hour_sin",
+            "hour_cos",
+            "dayofweek",
+            "is_weekend",
+            "month",
+            "month_sin",
+            "month_cos",
+            "season_id",
+            "era5_temp_target_48h",
+            "era5_rh_target_48h",
+            "era5_ws_target_48h",
+            "era5_wd_sin_target_48h",
+            "era5_wd_cos_target_48h",
+            "era5_precip_target_48h",
+            "era5_pressure_target_48h"
+          ],
+          "val": {
+            "n": 7943,
+            "mae": 35.626458953174655,
+            "rmse": 61.36533167782986,
+            "epa_acc": 56.225607453103365
+          },
+          "test": {
+            "n": 6325,
+            "mae": 33.47474418062503,
+            "rmse": 57.377528394692675,
+            "epa_acc": 54.03952569169961
+          },
+          "test_by_season": {
+            "Winter": {
+              "n": 2134,
+              "mae": 56.203500748776406,
+              "rmse": 81.34424196835377,
+              "epa_acc": 55.248359887535145
+            },
+            "Pre-Monsoon": {
+              "n": 1463,
+              "mae": 30.198086814453735,
+              "rmse": 51.175585272761815,
+              "epa_acc": 55.09227614490773
+            },
+            "Monsoon": {
+              "n": 2361,
+              "mae": 13.691797190057033,
+              "rmse": 24.411611439701538,
+              "epa_acc": 54.04489623041084
+            },
+            "Post-Monsoon": {
+              "n": 367,
+              "mae": 41.644011360474124,
+              "rmse": 63.16183413912042,
+              "epa_acc": 42.77929155313351
+            }
+          },
+          "rolling_origin": [
+            {
+              "eval_year": 2018,
+              "n": 6841,
+              "persistence_mae": 42.9793012717439,
+              "seasonal_mae": 33.66661681397194,
+              "damped_mae": 34.10059786804308,
+              "lgbm_mae": 30.58204136631082,
+              "lgbm_rmse": 48.94202097261547,
+              "lgbm_epa_acc": 58.99722262827072
+            },
+            {
+              "eval_year": 2019,
+              "n": 5221,
+              "persistence_mae": 49.427400881057274,
+              "seasonal_mae": 41.087133777766745,
+              "damped_mae": 41.34195549037364,
+              "lgbm_mae": 35.64379551967177,
+              "lgbm_rmse": 55.275814410840255,
+              "lgbm_epa_acc": 51.69507757134648
+            },
+            {
+              "eval_year": 2020,
+              "n": 7542,
+              "persistence_mae": 36.422914691063376,
+              "seasonal_mae": 29.778844759834758,
+              "damped_mae": 29.534812311991534,
+              "lgbm_mae": 27.53706526653021,
+              "lgbm_rmse": 41.050926664090284,
+              "lgbm_epa_acc": 54.813046937151945
+            },
+            {
+              "eval_year": 2022,
+              "n": 7538,
+              "persistence_mae": 40.90086362430353,
+              "seasonal_mae": 34.4092743699769,
+              "damped_mae": 33.10483561889828,
+              "lgbm_mae": 29.65345359116483,
+              "lgbm_rmse": 50.99049491850971,
+              "lgbm_epa_acc": 55.306447333510214
+            },
+            {
+              "eval_year": 2023,
+              "n": 7943,
+              "persistence_mae": 50.28475890721389,
+              "seasonal_mae": 42.618875948685925,
+              "damped_mae": 40.175478553693615,
+              "lgbm_mae": 35.626458953174655,
+              "lgbm_rmse": 61.36533167782986,
+              "lgbm_epa_acc": 56.225607453103365
+            },
+            {
+              "eval_year": 2024,
+              "n": 6325,
+              "persistence_mae": 46.23255968379447,
+              "seasonal_mae": 37.02495498928933,
+              "damped_mae": 36.59616088282472,
+              "lgbm_mae": 33.64622211184397,
+              "lgbm_rmse": 57.457617802244044,
+              "lgbm_epa_acc": 54.308300395256914
+            }
+          ]
+        }
+      },
+      "deployable_model": "lgbm_set_A",
+      "best_model": "lgbm_set_A",
+      "best_features": [
+        "pm25_current",
+        "pm25_lag_1h",
+        "pm25_lag_3h",
+        "pm25_lag_6h",
+        "pm25_lag_12h",
+        "pm25_lag_24h",
+        "pm25_lag_48h",
+        "pm25_roll_mean_6h",
+        "pm25_roll_mean_12h",
+        "pm25_roll_mean_24h",
+        "pm25_roll_mean_48h",
+        "pm25_roll_mean_168h",
+        "pm25_roll_std_24h",
+        "pm25_diff_24h",
+        "era5_temp",
+        "era5_rh",
+        "era5_ws",
+        "era5_wd_sin",
+        "era5_wd_cos",
+        "era5_precip",
+        "era5_pressure",
+        "era5_temp_lag_24h",
+        "era5_rh_lag_24h",
+        "era5_ws_lag_24h",
+        "hour",
+        "hour_sin",
+        "hour_cos",
+        "dayofweek",
+        "is_weekend",
+        "month",
+        "month_sin",
+        "month_cos",
+        "season_id"
+      ],
+      "test_shared_rows": {
+        "n": 6095,
+        "models": {
+          "lgbm_set_A": {
+            "n": 6095,
+            "mae": 34.814035123953275,
+            "rmse": 58.962549010303334,
+            "epa_acc": 51.107465135356854,
+            "mae_ci95": [
+              28.53,
+              41.48
+            ]
+          },
+          "damped_seasonal_anomaly": {
+            "n": 6095,
+            "mae": 36.66406715846827,
+            "rmse": 60.838938273695106,
+            "epa_acc": 48.53158326497129,
+            "mae_ci95": [
+              29.68,
+              44.12
+            ]
+          },
+          "persistence": {
+            "n": 6095,
+            "mae": 46.2937506152584,
+            "rmse": 77.16904113979118,
+            "epa_acc": 41.77194421657096,
+            "mae_ci95": [
+              37.53,
+              55.57
+            ]
+          },
+          "seasonal": {
+            "n": 6095,
+            "mae": 37.35996397967539,
+            "rmse": 62.01001122411562,
+            "epa_acc": 45.74241181296144,
+            "mae_ci95": [
+              30.54,
+              44.48
+            ]
+          }
+        }
+      },
+      "quantile_cqr_delta": 6.56,
+      "quantile_test_coverage": {
+        "overall_cov": 80.8,
+        "mean_width": 98.8,
+        "by_season": {
+          "Winter": 77.0,
+          "Pre-Monsoon": 78.3,
+          "Monsoon": 87.8,
+          "Post-Monsoon": 71.5
+        }
+      }
+    }
+  }
+}

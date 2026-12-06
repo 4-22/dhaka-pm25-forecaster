@@ -1,0 +1,31 @@
+# Raw and processed datasets (too large for git)
+data/raw/
+data/processed/
+*.zip
+*.xlsx
+*.xls
+*.parquet
+
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+*.cache
+
+# Secrets & environment
+.env
+.env.*
+.streamlit/secrets.toml
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
