@@ -45,6 +45,8 @@ python -m src.models.train
 python -m src.models.error_analysis
 ```
 
+> **Note on Open-Meteo reproducibility:** Results were produced from cached Open-Meteo downloads made on **2026-12-06**; re-downloading may differ slightly if the archive is updated.
+
 ---
 
 ## 3. Results Summary (2024 Test Set — Shared Rows Across All Models)
@@ -68,7 +70,7 @@ All models below are scored on the **exact same test rows** where target, `pm25_
 | **t+48h** | Persistence (`t+48h = today`) | `46.29` | `[37.70, 56.11]` | `77.17` | `85.9%` | `85.4%` | `78.8%` |
 | **t+48h** | Always-Positive | `—` | `—` | `—` | `—` | `87.5%` | `72.8%` |
 
-- **Why `Set A` instead of `Set B`:** `Set B` (which adds target-hour `t+h` weather) looked better when evaluated with retrospective ERA5 reanalysis, but when scored realistically using Open-Meteo's archived forecasts (`previous-runs-api.open-meteo.com`), the 2023 archive lacked 5 of 6 weather variables (`rh`, `ws`, `wd`, `precip`, `pressure` were 100% missing), so only **2024** is a fair comparison — and on 2024, `Set B` with archived forecasts did not beat `Set A` (`32.88` vs `31.82` MAE at 24h; `33.76` vs `33.54` at 48h on the common archived-forecast intersection).
+- **Why `Set A` instead of `Set B`:** `Set B` (which adds target-hour `t+h` weather) looked better when evaluated with retrospective ERA5 reanalysis, but when scored realistically using Open-Meteo's archived forecasts (`previous-runs-api.open-meteo.com`), the 2023 archive lacked 5 of 6 weather variables (`rh`, `ws`, `wd`, `precip`, `pressure` were 100% missing), so only **2024** is a fair comparison — and on 2024 (`N = 6,231` at 24h, `N = 5,903` at 48h, a different row set from the main results table where archived forecasts are also non-null), `Set B` with archived forecasts did not beat `Set A` (`32.88` vs `31.82` MAE at 24h; `33.76` vs `33.54` at 48h).
 - **Conformalized 10–90% prediction intervals (calibrated on `val`):** `79.5%` test coverage at 24h (`delta = +3.68 µg/m³`, mean width `89.8 µg/m³`) and `80.8%` test coverage at 48h (`delta = +6.56 µg/m³`, mean width `98.8 µg/m³`).
 
 ---
@@ -78,10 +80,20 @@ All models below are scored on the **exact same test rows** where target, `pm25_
 1. **Swapped `DD/MM` vs `MM/DD` Excel dates (`2012-2021.xlsx`):** Multi-day blocks in 2017–2018 and isolated rows in 2013 had month and day swapped (placing winter spikes into summer). Fixed with a 2-state chronological Viterbi dynamic program (`1,321` Darussalam timestamps corrected; duplicates dropped from `1,130` to `1`).
 2. **2021 Excel serial datetimes (`Time = None`):** 2021 stored full fractional Excel serial datetimes in `Date` with `Time` left blank; parsing those recovered `3,527` valid PM2.5 hours in Jul–Dec 2021.
 3. **Broken station rain sensor & patchy station weather:** Station `rain` had `95.9%` nonzero readings (`11,389` flatline hours) and `100%` missingness in 2020–2022 vs `2.2%` in 2024; station wind was `48–100%` missing in 2020/2023/2024. Replaced all weather inputs with **Open-Meteo ERA5** (`0.0%` missing).
+4. **Missing 2023 archived-forecast variables & Set B optimism:** Open-Meteo's Previous Runs API lacked 5 of 6 weather variables (`rh`, `ws`, `wd`, `precip`, `pressure`) in 2023 and had a `+2.2 °C` temperature warm bias, exposing that `Set B`'s apparent advantage over `Set A` relied on retrospective ERA5 reanalysis rather than realistic operational forecasts.
 
 ---
 
 ## 5. Key Diagnostic Figures
+
+![2024 Test Predicted vs Actual PM2.5 (t+24h)](reports/figures/08_pred_vs_actual_24h.png)
+*2024 test daily time series and hourly scatter (`t+24h`, `LightGBM Set A`): tracks seasonality closely while underpredicting extreme spikes.*
+
+![SHAP Summary (t+24h)](reports/figures/05_shap_summary_24h.png)
+*SHAP beeswarm (`t+24h`): `pm25_current`, cooler `era5_temp`, winter `month_cos`, and higher `era5_pressure` drive higher PM2.5 predictions.*
+
+![2017–2018 Chronological DD/MM Swap Fix](reports/figures/04_2017_2018_before_after_swap_fix.png)
+*Darussalam 2017–2018 daily PM2.5 before vs after the Viterbi chronological `DD/MM` swap fix, removing artificial winter-in-summer spikes.*
 
 - Station completeness & seasonality: [01_station_completeness.png](reports/figures/01_station_completeness.png), [02_dhaka_daily_pm25.png](reports/figures/02_dhaka_daily_pm25.png), [03_seasonality_diurnal.png](reports/figures/03_seasonality_diurnal.png)
 - 2017–2018 chronological swap fix: [04_2017_2018_before_after_swap_fix.png](reports/figures/04_2017_2018_before_after_swap_fix.png)
