@@ -9,8 +9,10 @@ import requests
 
 from src.data.airnow import (
     AIRNOW_USER_AGENT,
+    airnow_hours_needed,
     build_airnow_url,
     fetch_airnow_hour,
+    fetch_airnow_hours,
     fetch_airnow_range,
     parse_airnow_lines,
     retry_airnow_results,
@@ -131,6 +133,28 @@ def test_range_returns_status_column_and_one_configured_session(monkeypatch):
     assert df.index.equals(pd.DatetimeIndex(["2024-01-10 07:00", "2024-01-10 08:00"]))
     session_factory.assert_called_once_with()
     assert session.headers.update.call_args.args[0]["User-Agent"] == AIRNOW_USER_AGENT
+    assert session.mount.call_count == 2
+
+
+def test_arbitrary_hours_and_adapter_pool_sizes(monkeypatch):
+    session = requests.Session()
+    session.get = MagicMock(return_value=MagicMock(status_code=404, text=""))
+    monkeypatch.setattr("src.data.airnow.requests.Session", lambda: session)
+
+    result = fetch_airnow_hours(
+        [datetime(2024, 1, 10, 3), datetime(2024, 1, 10, 0)],
+        max_workers=4,
+        retries=0,
+    )
+
+    assert list(result.index) == [
+        pd.Timestamp("2024-01-10 07:00"),
+        pd.Timestamp("2024-01-10 10:00"),
+    ]
+    for prefix in ("https://", "http://"):
+        adapter = session.adapters[prefix]
+        assert adapter._pool_connections == 4
+        assert adapter._pool_maxsize == 4
 
 
 def test_retryable_hours_include_only_not_published_and_error():
@@ -156,8 +180,44 @@ def test_retry_update_refetches_only_pending_hours(monkeypatch):
     session_factory.return_value.__enter__.return_value = session
     monkeypatch.setattr("src.data.airnow.requests.Session", session_factory)
 
-    retried = retry_airnow_results(previous, max_workers=1, retries=0)
+    retried = retry_airnow_results(
+        previous, max_workers=1, retries=0, now_utc=datetime(2024, 1, 10, 10)
+    )
 
     assert list(retried.index) == list(idx[2:])
     assert list(retried["status"]) == ["not_published", "no_reading"]
     assert session.get.call_count == 2
+
+
+def test_airnow_window_selector_handles_missing_retryable_and_permanent_gaps():
+    start = datetime(2024, 1, 1, 0)
+    local_idx = pd.date_range("2024-01-01 07:00", periods=7, freq="h")
+    existing = pd.DataFrame(
+        {
+            "status": [
+                "not_published",  # 14h old: becomes unavailable
+                "error",          # 13h old: no longer retried
+                "ok",             # never retried
+                "no_reading",     # never retried
+                "not_published",  # 10h old: retry
+                "error",          # 9h old: retry
+                "unavailable",    # permanent gap: never retried
+            ]
+        },
+        index=local_idx,
+    )
+
+    needed = airnow_hours_needed(
+        existing,
+        start,
+        datetime(2024, 1, 1, 7),
+        now_utc=datetime(2024, 1, 1, 14),
+    )
+
+    assert needed == [
+        datetime(2024, 1, 1, 4),
+        datetime(2024, 1, 1, 5),
+        datetime(2024, 1, 1, 7),  # missing from existing results
+    ]
+    assert existing.iloc[0]["status"] == "unavailable"
+    assert existing.iloc[1]["status"] == "error"

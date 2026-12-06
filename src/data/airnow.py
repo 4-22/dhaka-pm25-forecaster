@@ -24,6 +24,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 import requests
+from requests.adapters import HTTPAdapter
 
 AIRNOW_URL_TEMPLATE = (
     "https://s3-us-west-1.amazonaws.com/files.airnowtech.org/airnow/"
@@ -172,9 +173,9 @@ def fetch_airnow_range(
     """Fetch inclusive UTC hours into a frame indexed by naive Dhaka time.
 
     A single configured requests.Session is reused for all requests in this
-    range. Every requested hour is fetched on each call, including previously
-    unpublished/error hours, so a later scheduled call retries them. Persist
-    the returned `status` and only treat `ok` / `no_reading` as completed.
+    range, with connection pools sized to ``max_workers``. Every requested
+    hour is fetched on each call; use :func:`airnow_hours_needed` when the
+    caller needs retry-age and permanent-gap handling.
     """
     start = _hour_utc(start_utc)
     end = _hour_utc(end_utc)
@@ -189,7 +190,7 @@ def fetch_airnow_range(
         hours.append(cur)
         cur += timedelta(hours=1)
 
-    return _fetch_hours(
+    return fetch_airnow_hours(
         hours,
         utc_offset_hours=utc_offset_hours,
         max_workers=max_workers,
@@ -199,15 +200,21 @@ def fetch_airnow_range(
     )
 
 
-def _fetch_hours(
+def fetch_airnow_hours(
     hours_utc: Iterable[datetime],
-    utc_offset_hours: int,
-    max_workers: int,
-    timeout: int | float,
-    retries: int,
-    backoff_seconds: float,
+    utc_offset_hours: int = DEFAULT_UTC_OFFSET_HOURS,
+    max_workers: int = 16,
+    timeout: int | float = 15,
+    *,
+    retries: int = DEFAULT_RETRIES,
+    backoff_seconds: float = DEFAULT_BACKOFF_SECONDS,
 ) -> pd.DataFrame:
-    hours = list(hours_utc)
+    """Fetch an arbitrary iterable of UTC hours into a Dhaka-indexed frame."""
+    if max_workers < 1:
+        raise ValueError("max_workers must be at least 1")
+    if not isinstance(utc_offset_hours, int):
+        raise TypeError("utc_offset_hours must be an integer")
+    hours = list(dict.fromkeys(_hour_utc(dt) for dt in hours_utc))
     if not hours:
         empty = pd.DataFrame(columns=["pm25", "status", "data_type"])
         empty.index = pd.DatetimeIndex([], name="timestamp")
@@ -215,6 +222,12 @@ def _fetch_hours(
 
     with requests.Session() as session:
         session.headers.update({"User-Agent": AIRNOW_USER_AGENT})
+        adapter = HTTPAdapter(
+            pool_connections=max_workers,
+            pool_maxsize=max_workers,
+        )
+        session.mount("https://", adapter)
+        session.mount("http://", adapter)
 
         def _fetch(dt: datetime) -> tuple[pd.Timestamp, float, str]:
             return fetch_airnow_hour(
@@ -235,6 +248,62 @@ def _fetch_hours(
     return df
 
 
+def airnow_hours_needed(
+    existing_results: pd.DataFrame,
+    start_utc: datetime,
+    end_utc: datetime,
+    *,
+    now_utc: datetime | None = None,
+    utc_offset_hours: int = DEFAULT_UTC_OFFSET_HOURS,
+    retry_window: timedelta = timedelta(hours=12),
+) -> list[datetime]:
+    """Select missing or recently pending UTC hours in an inclusive target window.
+
+    ``existing_results`` must use naive Asia/Dhaka timestamps and contain a
+    `status` column. Missing timestamps are returned. `ok`, `no_reading`, and
+    `unavailable` rows are never selected. `not_published` / `error` rows are
+    selected only while their UTC hour is younger than ``retry_window``. Old
+    `not_published` rows are marked `unavailable` in ``existing_results`` and
+    become permanent gaps. Old `error` rows are left as `error` but not retried.
+
+    Naive datetime arguments are interpreted as UTC. ``now_utc`` is injectable
+    for deterministic callers and tests; by default the current UTC time is
+    used.
+    """
+    if "status" not in existing_results.columns:
+        raise ValueError("AirNow results must include a status column")
+    if not isinstance(utc_offset_hours, int):
+        raise TypeError("utc_offset_hours must be an integer")
+    if retry_window < timedelta(0):
+        raise ValueError("retry_window must be zero or greater")
+
+    start = _hour_utc(start_utc)
+    end = _hour_utc(end_utc)
+    if end < start:
+        raise ValueError("end_utc must be on or after start_utc")
+    now = _as_utc_naive(now_utc or datetime.now(timezone.utc))
+    needed: list[datetime] = []
+    hour = start
+    while hour <= end:
+        local_ts = _dhaka_timestamp(hour, utc_offset_hours)
+        if local_ts not in existing_results.index:
+            needed.append(hour)
+        else:
+            status = existing_results.at[local_ts, "status"]
+            age = now - hour
+            is_recent = age < retry_window
+            if status in {"ok", "no_reading", "unavailable"}:
+                pass
+            elif status in {"not_published", "error"} and is_recent:
+                needed.append(hour)
+            elif status == "not_published":
+                existing_results.loc[local_ts, "status"] = "unavailable"
+            elif status != "error":
+                needed.append(hour)
+        hour += timedelta(hours=1)
+    return needed
+
+
 def retryable_airnow_hours(df: pd.DataFrame) -> pd.DatetimeIndex:
     """Return timestamps that should be retried on the next update cycle."""
     if "status" not in df.columns:
@@ -248,6 +317,7 @@ def retry_airnow_results(
     max_workers: int = 16,
     timeout: int | float = 15,
     *,
+    now_utc: datetime | None = None,
     retries: int = DEFAULT_RETRIES,
     backoff_seconds: float = DEFAULT_BACKOFF_SECONDS,
 ) -> pd.DataFrame:
@@ -259,13 +329,19 @@ def retry_airnow_results(
     """
     if not isinstance(utc_offset_hours, int):
         raise TypeError("utc_offset_hours must be an integer")
+    if "status" not in previous_results.columns:
+        raise ValueError("AirNow results must include a status column")
+    now = _as_utc_naive(now_utc or datetime.now(timezone.utc))
     pending_local = retryable_airnow_hours(previous_results)
-    pending_utc = [
-        (ts - pd.Timedelta(hours=utc_offset_hours)).to_pydatetime()
-        for ts in pending_local
-    ]
-    return _fetch_hours(
-        pending_utc,
+    recent_local = []
+    for local_ts in pending_local:
+        hour_utc = _hour_utc(local_ts.to_pydatetime() - timedelta(hours=utc_offset_hours))
+        if now - hour_utc < timedelta(hours=12):
+            recent_local.append(hour_utc)
+        elif previous_results.at[local_ts, "status"] == "not_published":
+            previous_results.loc[local_ts, "status"] = "unavailable"
+    return fetch_airnow_hours(
+        recent_local,
         utc_offset_hours=utc_offset_hours,
         max_workers=max_workers,
         timeout=timeout,
