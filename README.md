@@ -21,6 +21,12 @@ An end-to-end machine learning project that forecasts hourly **PM2.5 (µg/m³)**
 
 ---
 
+## Licence
+
+The project code is licensed under the [MIT License](LICENSE). Data is not included. CAMS-BD is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Open-Meteo and AirNow terms apply as noted above.
+
+---
+
 ## 2. Setup & Reproducing Each Phase
 
 - **Python version:** `3.15.0` (pinned in `.python-version`).
