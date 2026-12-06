@@ -61,7 +61,7 @@ We trained LightGBM quantile models (`q10`, `q50`, `q90`) for both horizons targ
 3. **Modeled weather:** Uses Open-Meteo ERA5 reanalysis (`0.25°` grid) rather than station meteorology (which had 48–100% missingness in recent years).
 4. **Live-feed compatibility (US Embassy Dhaka vs Darussalam):**
    - Comparing `973` overlapping hours in 2024 (Jan 1–14 + Jul 1–14, AirNowTech `DK1010001` vs Darussalam) gave **`r = 0.8320`**, mean offset `+5.54 µg/m³` (`US Embassy 113.14` vs `Darussalam 107.60`), linear fit `Dar ≈ 14.37 + 0.824 * US_Embassy`.
-   - Replacing Darussalam's PM2.5 inputs with **raw** US Embassy readings increased 24h MAE by only **`+1.39 µg/m³`** (`27.04 → 28.43`); **rescaling** via the linear fit gave **`26.94 µg/m³`** (`-0.10`).
+   - Replacing Darussalam's PM2.5 inputs with **raw** US Embassy readings increased 24h MAE by only **`+1.39 µg/m³`** (`27.04 → 28.43`); **rescaling** via the linear fit gave **`26.94 µg/m³`** (`-0.10`). The original note omitted its offset parameter and exact row list; available analysis conventions indicate it used UTC+7, matching `src/data/airnow.py`, but the precise historical `+1.39` cannot be independently reproduced from the recorded details alone. A full 2023–2024 model-based offset audit is in [`airnow_offset_analysis.md`](airnow_offset_analysis.md).
 
 ---
 
@@ -101,3 +101,8 @@ We trained LightGBM quantile models (`q10`, `q50`, `q90`) for both horizons targ
   - **t+24h (`N = 7,238`):** ERA5 `33.01` (`54.6%` Acc) vs Historical Forecast `33.01` (`54.6%` Acc) — **Diff: `+0.00 MAE, +0.0% Acc`**.
   - **t+48h (`N = 7,214`):** ERA5 `34.79` (`51.4%` Acc) vs Historical Forecast `34.80` (`51.4%` Acc) — **Diff: `+0.01 MAE, -0.0% Acc`**.
 - **Conclusion:** Operational weather at `t` causes **zero** meaningful degradation (`< 0.01 µg/m³`), so **no retraining is needed**.
+
+### 8.5 AirNowTech Time-Offset Selection (Full 2023–2024 Overlap)
+- Scored the deployed Set A 24h and 48h models using Embassy-derived PM2.5 features aligned at UTC+6, +7, and +8, against Darussalam targets on identical rows per horizon (`N = 15,254` at 24h; `N = 15,253` at 48h).
+- **24h overall MAE:** +6 `34.84`, +7 `34.64`, +8 `34.68` µg/m³. **48h:** +6 `37.21`, +7 `37.13`, +8 `37.17` µg/m³. +7 beats +8 by only about `0.04 µg/m³` at each horizon, so the model-based evidence is a weak preference. We retain +7h per the specified <0.3 µg/m³ tie-break rule.
+- The lag-correlation curve peaks at lag `−2h` for +6, `−1h` for +7, and `0h` for +8 (all `r ≈ 0.810`), illustrating why correlation alone favors +8 timestamp matching while the deployed forecast models slightly favor +7. Full seasonal MAEs, row counts, and the −12h…+12h correlation curve are in [`airnow_offset_analysis.md`](airnow_offset_analysis.md) and [`airnow_lag_curve.csv`](airnow_lag_curve.csv).

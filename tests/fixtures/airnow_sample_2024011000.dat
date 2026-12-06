@@ -1,0 +1,5 @@
+# Source: U.S. EPA / U.S. Department of State AirNow (files.airnowtech.org)
+# File: airnow/2024/20240110/HourlyData_2024011000.dat (excerpt: DK1010001 Dhaka rows only; full file 717,623 bytes, 7,589 lines)
+# Fields: MM/DD/YY|HH:MM(UTC)|AQSID|SiteName|GMT_Offset|Parameter|Units|Value|DataSource
+01/10/24|00:00|DK1010001|Dhaka|6|OZONE|PPB|1|U.S. Department of State Bangladesh - Dhaka
+01/10/24|00:00|DK1010001|Dhaka|6|PM2.5|UG/M3|185|U.S. Department of State Bangladesh - Dhaka
