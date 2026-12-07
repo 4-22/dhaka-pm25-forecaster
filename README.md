@@ -158,7 +158,7 @@ These generated measured data files and the parity fixture stay gitignored. With
 
 ### Live-data workflow
 
-`.github/workflows/update-pm25.yml` runs hourly and can also be started manually. It belongs on `raiyan-mahmud-git/dhaka-pm25-forecaster`: the job only runs in that repository, fetches missing/retryable AirNow hours through the existing AirNow module, keeps up to 400 hours of status-aware readings, and publishes only `recent_pm25.csv` on the orphan `live-data` branch. Scheduled GitHub Actions runs are attached to the default branch and may be delayed; use the manual workflow action for the first publication or an immediate refresh. The app will show its demo fallback until that branch and CSV exist and contain a valid reading.
+`.github/workflows/update-pm25.yml` runs hourly and can also be started manually. It belongs on `raiyan-mahmud-git/dhaka-pm25-forecaster`: the job only runs in that repository, fetches missing/retryable AirNow hours through the existing AirNow module, keeps up to 400 hours of status-aware readings, and publishes only `recent_pm25.csv` on the orphan `live-data` branch. GitHub requires a manually triggered workflow to exist on the default branch; scheduled runs also use the default branch and may be delayed. After the owner merges this workflow to the default branch, use the manual workflow action for the first publication or an immediate refresh. The app will show its demo fallback until that branch and CSV exist and contain a valid reading.
 
 ### Streamlit Community Cloud
 
@@ -166,6 +166,6 @@ These generated measured data files and the parity fixture stay gitignored. With
 2. Select repository `raiyan-mahmud-git/dhaka-pm25-forecaster`, branch `streamlit-app`, and entry point `app/streamlit_app.py`.
 3. In Advanced settings, choose Python `3.15` to match `.python-version`. Streamlit Community Cloud's current docs list released Python versions that still receive security updates as supported; Cloud defaults to Python 3.12.
 4. Add `LIVE_PM25_CSV_URL` in Cloud Secrets only if overriding the default. No API token is required by this app.
-5. After the branch is on the fork, run the `Update recent AirNow PM2.5` workflow manually once. Confirm that it creates/updates `live-data/recent_pm25.csv`; later hourly runs require the workflow to be present on the default branch.
+5. After the owner merges the workflow to the default branch, run `Update recent AirNow PM2.5` manually once. Confirm that it creates/updates `live-data/recent_pm25.csv`; hourly runs then use the default branch workflow.
 
 The screenshot above documents the offline/demo state. It does not show a live forecast or prove the external feeds are currently available.
