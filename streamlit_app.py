@@ -16,7 +16,10 @@ st.markdown(
       .stApp { background: #f5f7f8; color: #172b35; }
       [data-testid="stSidebar"] { background: #102f3b; }
       [data-testid="stSidebar"] * { color: #f3f8fa; }
+      div[data-testid="stAlert"] { color: #263238 !important; }
+      div[data-testid="stAlert"] * { color: #263238 !important; }
       .current-card, .forecast-card { background: white; border-radius: 16px; padding: 1.2rem 1.4rem; margin: .6rem 0 1.2rem; box-shadow: 0 4px 18px #102f3b12; }
+      .st-key-forecast_24h, .st-key-forecast_48h { background: white; border: 1px solid #e2e8eb; border-radius: 16px; padding: 1rem 1.25rem; margin: .6rem 0 1.2rem; box-shadow: 0 4px 18px #102f3b12; }
       .eyebrow { color: #54707b; font-size: .78rem; font-weight: 700; letter-spacing: .08em; }
       .current-value { color: #152d38; font-size: 2.4rem; font-weight: 750; line-height: 1.15; }
       .current-value span, .forecast-number small { font-size: 1rem; font-weight: 500; }

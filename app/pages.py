@@ -187,8 +187,11 @@ def _render_forecast(context: dict) -> None:
     for col, horizon in zip(columns, ("24h", "48h"), strict=True):
         forecast = output["forecasts"][horizon]
         target_label = forecast["target_timestamp"].strftime("%a, %d %b %Y · %H:%M")
-        with col:
-            st.markdown(f"<div class='forecast-card' style='border-top:5px solid {forecast['color']}'>", unsafe_allow_html=True)
+        st.markdown(
+            f"<style>.st-key-forecast_{horizon} {{ border-top: 5px solid {forecast['color']} !important; }}</style>",
+            unsafe_allow_html=True,
+        )
+        with col.container(key=f"forecast_{horizon}"):
             st.subheader(f"{horizon} forecast")
             st.caption(f"Forecast for {target_label} (UTC+7 hour-ending)")
             st.markdown(f"<div class='forecast-number'>{forecast['point']:.1f}<small> µg/m³</small></div>", unsafe_allow_html=True)
@@ -201,7 +204,6 @@ def _render_forecast(context: dict) -> None:
             else:
                 st.caption("The upper interval endpoint stays in the headline category.")
             st.write(forecast["advice"])
-            st.markdown("</div>", unsafe_allow_html=True)
 
     st.caption("The headline point estimate is clipped to the conformal-adjusted, nonnegative 10–90% interval. See About / Data for the method and limitations.")
     st.info("The model was trained on measured Darussalam station data in Mirpur. Live input is measured at US Embassy Dhaka in Baridhara, so site conditions differ.")
