@@ -2,7 +2,7 @@
 
 An end-to-end machine learning project that forecasts hourly **PM2.5 (µg/m³)** in Dhaka **24 and 48 hours ahead** using strictly causal features, US EPA 2024 AQI breakpoints, and conformalized quantile uncertainty bands — built to answer *"Is it safe to go outside tomorrow?"*
 
-> **Project status:** Phases 0–3 (data audit, cleaning & causal feature pipeline, baseline/model training, and honest error analysis) are complete. The pytest suite is in place. **Phase 4 (Streamlit app) and deployment polish remain.**
+> **Project status:** Phases 0–3 (data audit, cleaning & causal feature pipeline, baseline/model training, and honest error analysis) are complete. Phase 4 includes the Streamlit dashboard and deployment setup; live-feed and owner-data setup still depend on the fork owner.
 
 ---
 
@@ -122,5 +122,50 @@ For full plain-language error analysis, see [reports/findings.md](reports/findin
 
 ---
 
-## Next Up: Phase 4 (Streamlit App)
-The next phase will build the interactive `app/` dashboard (`Forecast`, `History Explorer`, `Model Performance`, and `About / Data`) using `LightGBM Set A`, conformalized `[q10, q90]` uncertainty bands, live PM2.5 feeds, and Open-Meteo weather.
+## 7. Streamlit Dashboard
+
+The app has four pages: **Forecast**, **History Explorer**, **Model Performance**, and **About / Data**. Forecasts use the Set A point models and conformalized 10–90% interval models. The app labels AirNow PM₂.₅ as measured and Open-Meteo weather as modeled.
+
+![Forecast page preview](docs/screenshots/forecast-demo.png)
+
+*Preview screenshot showing the labeled synthetic fallback while the live CSV and direct AirNow feed are unavailable. The value shown is not a live reading.*
+
+### Run locally
+
+From the repository root, install the full development stack and start the local entry point:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m streamlit run streamlit_app.py
+```
+
+The Streamlit Community Cloud entry point is `app/streamlit_app.py`. Its pinned, lighter dependency file is `app/requirements.txt` (the entry point and dependency file are together so Cloud selects the app stack instead of the training stack). `.streamlit/config.toml` contains the shared theme and server settings.
+
+An optional `LIVE_PM25_CSV_URL` override can be set as an environment variable or Streamlit secret. For local secrets, copy `.streamlit/secrets.example.toml` to `.streamlit/secrets.toml`; never commit the latter. The default URL is the `live-data/recent_pm25.csv` file in the owner's GitHub repository.
+
+### Data and fallback behavior
+
+PM₂.₅ input is tried in this order: the configured `live-data` CSV, a direct AirNowTech request for the newest few hours, then an explicitly labeled synthetic demo series. If Open-Meteo weather is unavailable, the app keeps the PM₂.₅ input, supplies missing weather values to LightGBM, and shows a warning. Live inputs and weather are cached for 30 minutes. Readings older than 6 hours are marked delayed; readings older than 24 hours are labeled stale and forecasts are hidden.
+
+The checked-in repo does not include CAMS-BD raw or processed files. After downloading the CAMS-BD archive from Mendeley and running the cleaning and weather preparation steps above, the owner can build the small local history/demo CSVs and parity fixture:
+
+```bash
+python -m src.data.make_app_data
+python -m src.data.make_test_fixture
+```
+
+These generated measured data files and the parity fixture stay gitignored. Without the CAMS-BD download and prepared `data/processed/` parquet files, the history charts, measured demo sample, and training/inference parity fixture cannot be regenerated.
+
+### Live-data workflow
+
+`.github/workflows/update-pm25.yml` runs hourly and can also be started manually. It belongs on `raiyan-mahmud-git/dhaka-pm25-forecaster`: the job only runs in that repository, fetches missing/retryable AirNow hours through the existing AirNow module, keeps up to 400 hours of status-aware readings, and publishes only `recent_pm25.csv` on the orphan `live-data` branch. Scheduled GitHub Actions runs are attached to the default branch and may be delayed; use the manual workflow action for the first publication or an immediate refresh. The app will show its demo fallback until that branch and CSV exist and contain a valid reading.
+
+### Streamlit Community Cloud
+
+1. Push the `streamlit-app` branch to the owner's fork and choose **Create app** in Streamlit Community Cloud.
+2. Select repository `raiyan-mahmud-git/dhaka-pm25-forecaster`, branch `streamlit-app`, and entry point `app/streamlit_app.py`.
+3. In Advanced settings, choose Python `3.15` to match `.python-version`. Streamlit Community Cloud's current docs list released Python versions that still receive security updates as supported; Cloud defaults to Python 3.12.
+4. Add `LIVE_PM25_CSV_URL` in Cloud Secrets only if overriding the default. No API token is required by this app.
+5. After the branch is on the fork, run the `Update recent AirNow PM2.5` workflow manually once. Confirm that it creates/updates `live-data/recent_pm25.csv`; later hourly runs require the workflow to be present on the default branch.
+
+The screenshot above documents the offline/demo state. It does not show a live forecast or prove the external feeds are currently available.
