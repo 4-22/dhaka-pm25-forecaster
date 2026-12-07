@@ -1,0 +1,66 @@
+name: Update recent AirNow PM2.5
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-pm25
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Scheduled data writes belong to the owner's repository, not forks.
+    if: github.repository == 'raiyan-mahmud-git/dhaka-pm25-forecaster'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out application code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up pinned Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Install live-data script dependencies
+        run: python -m pip install pandas==3.1.0 numpy==2.5.4 requests==2.32.3
+
+      - name: Load previous cache from live-data
+        shell: bash
+        run: |
+          mkdir -p app/data
+          if git fetch --depth=1 origin live-data; then
+            git show FETCH_HEAD:recent_pm25.csv > app/data/recent_pm25.csv
+          else
+            printf 'timestamp,pm25,status,data_type\n' > app/data/recent_pm25.csv
+          fi
+
+      - name: Update at most the newest 400 hours
+        run: python -m src.data.update_recent_pm25 --csv app/data/recent_pm25.csv --lookback-hours 400
+
+      - name: Publish only the CSV to the orphan live-data branch
+        shell: bash
+        run: |
+          publish_dir="$RUNNER_TEMP/live-data"
+          if git ls-remote --exit-code --heads origin live-data >/dev/null 2>&1; then
+            git fetch --depth=1 origin live-data
+            git worktree add --detach "$publish_dir" origin/live-data
+          else
+            git worktree add --orphan live-data "$publish_dir"
+          fi
+          cp app/data/recent_pm25.csv "$publish_dir/recent_pm25.csv"
+          git -C "$publish_dir" config user.name "github-actions[bot]"
+          git -C "$publish_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$publish_dir" add -f recent_pm25.csv
+          if git -C "$publish_dir" diff --cached --quiet; then
+            echo "No new AirNow statuses; nothing to publish."
+            exit 0
+          fi
+          git -C "$publish_dir" commit -m "Update recent AirNow PM2.5"
+          git -C "$publish_dir" push origin HEAD:refs/heads/live-data
