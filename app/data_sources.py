@@ -27,7 +27,16 @@ WEATHER_API_COLUMNS = [
 
 
 def live_csv_url() -> str:
-    return os.getenv("LIVE_PM25_CSV_URL", DEFAULT_LIVE_CSV_URL)
+    override = os.getenv("LIVE_PM25_CSV_URL")
+    if override:
+        return override
+    try:
+        import streamlit as st
+
+        override = st.secrets.get("LIVE_PM25_CSV_URL")
+    except FileNotFoundError:
+        override = None
+    return str(override or DEFAULT_LIVE_CSV_URL)
 
 
 def parse_recent_pm25_csv(text: str) -> pd.DataFrame:
