@@ -31,7 +31,7 @@ def test_training_inference_feature_and_prediction_parity():
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     models = load_models()
     kinds = {case["case_kind"] for case in data["cases"]}
-    assert {"incomplete_168h_window", "hour_gap"}.issubset(kinds)
+    assert {"missing_lags", "incomplete_168h_window", "hour_gap"}.issubset(kinds)
     for case in data["cases"]:
         now = pd.Timestamp(case["timestamp"])
         pm = _from_records(case["pm25"])[["pm25"]]

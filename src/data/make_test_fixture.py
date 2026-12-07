@@ -93,6 +93,8 @@ def make_test_fixture(output_path: Path = DEFAULT_OUTPUT, case_count: int = 20) 
         pm_window = pm[["pm25"]].reindex(idx)
         wx_window = weather.reindex(idx)[["era5_temp", "era5_rh", "era5_ws", "era5_wd", "era5_precip", "era5_pressure"]]
         case_kind = "seasonal"
+        if ts in missing_lag_cases:
+            case_kind = "missing_lags"
         if incomplete_at is not None and ts == incomplete_at:
             case_kind = "incomplete_168h_window"
         if gap_case_ts is not None and ts == gap_case_ts:
