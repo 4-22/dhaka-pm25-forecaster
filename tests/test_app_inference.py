@@ -7,6 +7,7 @@ import pytest
 
 from app.data_sources import (
     OPENMETEO_FORECAST_URL,
+    empty_weather,
     freshness_state,
     latest_valid_reading,
     load_pm25_with_fallbacks,
@@ -147,6 +148,15 @@ def test_adjusted_quantiles_are_sorted_clipped_and_contain_headline():
     assert result["forecasts"]["24h"]["q10"] == 37
     assert result["forecasts"]["24h"]["q90"] == 38
     assert result["forecasts"]["24h"]["point"] == 38
+
+
+def test_forecast_handles_completely_missing_weather():
+    now = pd.Timestamp("2026-12-01 12:00")
+    pm, _ = _recent_inputs(now)
+    result = forecast_at(pm, empty_weather(), now, models=_bundle())
+    assert set(result["forecasts"]) == {"24h", "48h"}
+    assert "Weather is unavailable at the latest PM2.5 hour." in result["warnings"]
+    assert all(pd.isna(result["features"].iloc[0][name]) for name in FEATURE_COLS_A if name.startswith("era5_"))
 
 
 def test_forecast_is_not_affected_by_future_input_rows():

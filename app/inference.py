@@ -68,9 +68,11 @@ def hourly_input_grid(
     weather = weather[~weather.index.duplicated(keep="last")].reindex(index)
     if "pm25" not in pm.columns:
         pm["pm25"] = np.nan
+    pm["pm25"] = pd.to_numeric(pm["pm25"], errors="coerce").astype("float64")
     for col in ("era5_temp", "era5_rh", "era5_ws", "era5_wd", "era5_precip", "era5_pressure"):
         if col not in weather.columns:
             weather[col] = np.nan
+        weather[col] = pd.to_numeric(weather[col], errors="coerce").astype("float64")
     return pm[["pm25"]], weather[["era5_temp", "era5_rh", "era5_ws", "era5_wd", "era5_precip", "era5_pressure"]]
 
 
